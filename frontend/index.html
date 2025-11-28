@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Docker Employee App</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style> body { padding: 50px; background-color: #f8f9fa; } </style>
+</head>
+<body>
+    <div id="app" class="container">
+        <h1 class="mb-4">Employee Directory</h1>
+        
+        <div class="card shadow">
+            <div class="card-body">
+                <ul class="list-group">
+                    <li v-for="user in users" :key="user.id" class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>
+                            <strong>{{ user.name }}</strong>
+                            <span class="text-muted">({{ user.role }})</span>
+                        </span>
+                        <span class="badge bg-primary rounded-pill">ID: {{ user.id }}</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div v-if="users.length === 0" class="alert alert-warning mt-3">
+            Loading data from Java Backend...
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    users: []
+                }
+            },
+            mounted() {
+                // Fetch data from the Java Backend
+                // Note: We use localhost:8080 because the BROWSER is running on your laptop
+                fetch('http://localhost:8080/users')
+                    .then(response => response.json())
+                    .then(data => {
+                        this.users = data;
+                    })
+                    .catch(err => console.error("Error fetching data:", err));
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
